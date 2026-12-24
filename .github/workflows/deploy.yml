@@ -1,0 +1,33 @@
+name: Deploy Bookstore
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ekstrak zip
+        run: |
+          [ "$(ls *.zip | wc -l)" = "1" ] || { echo "Harus ada tepat satu file zip"; exit 1; }
+          unzip -q ./*.zip -d /tmp/x
+          DIR=$(dirname "$(find /tmp/x -name index.html | head -n 1)")
+          mkdir site
+          cp "$DIR"/index.html "$DIR"/config.js "$DIR"/manifest.webmanifest "$DIR"/sw.js "$DIR"/icon-*.png site/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
