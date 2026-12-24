@@ -20,10 +20,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Siapkan situs
         run: |
-          unzip -q "hdp-bookstore (1).zip" -d /tmp/x
-          mkdir site
-          cp /tmp/x/hdp-bookstore/sw.js /tmp/x/hdp-bookstore/manifest.webmanifest /tmp/x/hdp-bookstore/icon-*.png site/
-          cp index.html site/
+          ZIP=$(ls hdp-bookstore-v*.zip | sort -V | tail -n 1)
+          echo "Memakai $ZIP"
+          unzip -q "$ZIP" -d site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
