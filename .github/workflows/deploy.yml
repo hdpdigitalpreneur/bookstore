@@ -1,6 +1,32 @@
+name: Deploy Bookstore
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
       - name: Siapkan situs
         run: |
           unzip -q "hdp-bookstore (1).zip" -d /tmp/x
           mkdir site
           cp /tmp/x/hdp-bookstore/sw.js /tmp/x/hdp-bookstore/manifest.webmanifest /tmp/x/hdp-bookstore/icon-*.png site/
           cp index.html site/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
